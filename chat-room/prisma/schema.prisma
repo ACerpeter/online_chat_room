@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  username  String  @unique
+  password  String  // 存储哈希加密后的密码
+  token     String? // 服务器端生成的 token，可选
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Room {
+  roomId    Int       @id @default(autoincrement())
+  roomName  String
+  createdBy String    // 房间创建者用户名
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@map("rooms")
+}
+
+model Message {
+  messageId Int      @id @default(autoincrement())
+  roomId    Int
+  sender    String
+  content   String
+  imageUrl  String?  // 可选的图片URL字段
+  fileUrl   String?  // 可选的文件URL字段
+  time      Int
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [roomId], onDelete: Cascade)
+
+  @@map("messages")
+}
